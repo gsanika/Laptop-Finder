@@ -25,25 +25,50 @@ select,input[type=number]{width:100%;padding:8px;margin-top:3px;border:1px solid
 a{color:var(--acc)}
 button{margin-top:12px;padding:9px 16px;border:0;border-radius:7px;background:var(--acc);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
 summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+.hero{text-align:center;padding:8px 0}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .35s}
+.step{animation:up .3s ease}.step h2{margin:14px 0 10px;font-size:20px}
+.step select{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opt{margin:0;padding:16px;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:600;transition:transform .15s,border-color .15s}
+.opt b{display:block;font-size:28px;margin-bottom:4px}
+.opt:hover{transform:translateY(-3px);border-color:var(--acc)}
+.opt[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.amount{font-size:34px;font-weight:800;text-align:center;color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0}
+.nav{display:flex;justify-content:space-between;gap:10px}.ghost{background:none;color:var(--acc);border:1px solid var(--line)}
+#out>.box{animation:up .4s ease both;transition:transform .15s}#out>.box:hover{transform:translateY(-2px)}
+#out>.box:nth-child(2){animation-delay:.08s}#out>.box:nth-child(3){animation-delay:.16s}#out>.box:nth-child(4){animation-delay:.24s}#out>.box:nth-child(5){animation-delay:.32s}
+#out>.box:first-child{border:2px solid var(--acc)}
+.bar i{animation:grow .9s ease}
+.cmp{display:flex;gap:8px;align-items:center;color:var(--ink);margin:8px 0;cursor:pointer}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>Laptop Finder</h1>
+<div class="hero"><h1>💻 Laptop Finder</h1>
+<p>Answer 5 easy questions. We'll find your laptop and explain why.</p></div>
 <p class="mute">Prices in ₹, collected from web listings and review sites (checked dates vary, mostly Dec 2026). Confirm price and exact configuration before buying.</p>
-<section class="box">
-<h2>New to laptops? Start here</h2>
-<p class="mute">Answer these, and you don't need to know any technical terms.</p>
-<div class="grid">
-<label>What will you study or do?<select id="course">
-<option value="general">Commerce, arts, science or school</option><option value="cs">Computer / IT engineering</option><option value="eng">Other engineering (CAD software)</option><option value="design">Design, animation or video</option></select></label>
-<label>Your budget (₹)<input type="number" id="sbudget" value="60000" min="20000" step="5000"></label>
-<label>New or second-hand?<select id="scond"><option value="">Not sure, show both</option><option value="new">New only</option><option value="used">Second-hand (refurbished) only</option></select></label>
-<label>Carry it to college daily?<select id="carry"><option value="yes">Yes</option><option value="no">Mostly stays at home</option></select></label>
-<label>Play heavy games?<select id="play"><option value="no">No</option><option value="yes">Yes</option></select></label>
-</div>
-<button type="button" id="guide">Tell me what to buy</button>
+<section class="box" id="wizard">
+<div class="prog"><i id="prog"></i></div>
+<p class="mute" id="count"></p>
+<div class="step"><h2>What will you study or do?</h2><select id="course">
+<option value="general">Commerce, arts, science or school</option><option value="cs">Computer / IT engineering</option><option value="eng">Other engineering (CAD software)</option><option value="design">Design, animation or video</option></select></div>
+<div class="step"><h2>How much can you spend?</h2><div class="amount" id="amount"></div>
+<input type="range" id="slider" min="25000" max="200000" step="5000" aria-label="Budget slider">
+<label>Or type it (₹)<input type="number" id="sbudget" value="60000" min="20000" step="5000"></label></div>
+<div class="step"><h2>New or second-hand?</h2><select id="scond"><option value="">Not sure, show both</option><option value="new">New only</option><option value="used">Second-hand (refurbished) only</option></select></div>
+<div class="step"><h2>Will you carry it to college daily?</h2><select id="carry"><option value="yes">Yes, every day</option><option value="no">Mostly stays at home</option></select></div>
+<div class="step"><h2>Do you play heavy games?</h2><select id="play"><option value="no">No</option><option value="yes">Yes</option></select></div>
+<div class="nav"><button type="button" class="ghost" id="back">← Back</button><button type="button" id="next">Next →</button><button type="button" id="guide">✨ Show my laptop</button></div>
 <div id="advice" aria-live="polite"></div>
+<button type="button" class="ghost" id="again">↺ Start over</button>
 </section>
 <details class="box">
 <summary>What do RAM, SSD, processor and GPU mean?</summary>
@@ -53,8 +78,9 @@ summary{cursor:pointer;font-weight:700}
 <p><b>GPU</b>: a separate graphics chip. You need it for heavy games, 3D work and video. It adds cost and weight and usually lowers battery life.</p>
 <p><b>Brand</b>: the same brand makes good and weak models, so compare the exact model. Before buying, check there is a service centre near you, how long the warranty is, and whether RAM and SSD can be upgraded.</p>
 </details>
-<h2 style="margin-top:22px">All filters</h2>
-<form class="box grid" id="f" onsubmit="return false">
+<div id="results">
+<details class="box"><summary>Fine-tune the results (optional)</summary>
+<form class="grid" id="f" onsubmit="return false" style="margin-top:12px">
 <label>Budget (₹)<input type="number" id="budget" value="80000" min="20000" step="5000"></label>
 <label>New or second-hand<select id="cond"><option value="">Not sure, show both</option><option value="new">New only</option><option value="used">Second-hand (refurbished) only</option></select></label>
 <label>Main use<select id="use">
@@ -65,9 +91,11 @@ summary{cursor:pointer;font-weight:700}
 <label>Maximum weight<select id="wt"><option value="99">Any</option><option value="1.5">1.5 kg</option><option value="1.8">1.8 kg</option><option value="2.3">2.3 kg</option></select></label>
 <label>Screen size<select id="size"><option value="">Any</option><option value="small">Up to 14 inch</option><option value="big">15 inch or more</option></select></label>
 <label class="check"><input type="checkbox" id="gpu"> Needs a dedicated GPU</label>
-</form>
+</form></details>
 <p class="mute" id="note" aria-live="polite"></p>
 <div id="out"></div>
+<div class="box scroll" id="compare" hidden></div>
+</div>
 <p class="mute">Match score uses estimated 1–10 ratings for CPU, graphics, battery and screen based on the specs; they are not benchmarks. When you set a weight limit, new models without a listed weight are hidden; refurbished ones up to 14 inch stay. Refurbished prices are single listings and stock changes.</p>
 </main>
 <script>
@@ -151,6 +179,15 @@ function recommend(s){
   return filter(s,true).map(l=>({...l,match:score(l,s.use)})).sort((a,b)=>b.match-a.match||a.price-b.price).slice(0,5);
 }
 function state(){return {cond:$("cond").value,budget:+$("budget").value||0,use:$("use").value,os:$("os").value,ram:+$("ram").value,ssd:+$("ssd").value,wt:+$("wt").value,size:$("size").value,gpu:$("gpu").checked};}
+const picked=new Set();
+function compare(list){
+  const c=list.filter(l=>picked.has(l.name)),box=$("compare");
+  box.hidden=!c.length;
+  if(!c.length)return;
+  if(c.length<2){box.innerHTML="<p>Tick one more laptop to compare.</p>";return;}
+  const rows=[["Price",l=>inr(l.price)],["Match",l=>l.match+"/100"],["Processor",l=>l.chip],["RAM",l=>l.ram?l.ram+" GB":"Not listed"],["SSD",l=>l.ssd?l.ssd+" GB":"Not listed"],["Graphics",l=>l.gpuName||"Built in"],["Screen",l=>l.inch+" inch"],["Weight",l=>l.kg?l.kg+" kg":"Not listed"]];
+  box.innerHTML="<h2>Side by side</h2><table><tr><th></th>"+c.map(l=>"<th>"+l.name+"</th>").join("")+"</tr>"+rows.map(r=>"<tr><th>"+r[0]+"</th>"+c.map(l=>"<td>"+r[1](l)+"</td>").join("")+"</tr>").join("")+"</table>";
+}
 function render(){
   const s=state(),list=recommend(s);
   if(!list.length){
@@ -160,12 +197,15 @@ function render(){
     const noGpu=(s.use==="game"||s.use==="ai")&&!list.some(l=>l.gpuName);
     $("note").textContent=noGpu?"No laptop with a dedicated GPU fits this budget and filters. These are weak choices for your use.":"Top "+list.length+" for your needs";
   }
+  [...picked].forEach(n=>{if(!list.some(l=>l.name===n))picked.delete(n);});
+  compare(list);
   $("out").innerHTML=list.map((l,i)=>{const r=why(l,s.use);return `<div class="box"><div class="row"><h2>${i===0?"Top pick: ":(i+1)+". "}${l.name}</h2><span class="price">${inr(l.price)}</span></div>
 <p class="mute">${[l.chip,l.gpuName||"Integrated graphics",l.ram?l.ram+" GB":"",l.ssd?l.ssd+" GB storage":"",l.inch+" inch",l.kg?l.kg+" kg":""].filter(Boolean).join(" · ")}</p>
 <div class="bar"><i style="width:${l.match}%"></i></div>
 <p><span class="score">${l.match}/100 match</span>${r.good.length?" · "+r.good.join(", "):""}</p>
 ${r.bad.length?`<p class="warn">Watch out: ${r.bad.join("; ")}</p>`:""}
 <details ${i===0?"open":""}><summary>Why this laptop?</summary><ul>${explain(l,s.use)}</ul><p>${i===0?"It is first because it has the highest match for your use among laptops that fit your budget and choices.":"Placed below "+list[0].name+": match "+l.match+" against "+list[0].match+(l.price<list[0].price?", but "+inr(list[0].price-l.price)+" cheaper.":".")}</p></details>
+<label class="cmp"><input type="checkbox" data-n="${l.name.replace(/"/g,"&quot;")}" ${picked.has(l.name)?"checked":""}> Compare this one</label>
 <p class="mute"><a href="${l.url}" target="_blank" rel="noopener">Price source</a></p></div>`}).join("");
 }
 function secondHand(c){
@@ -198,12 +238,47 @@ $("guide").addEventListener("click",()=>{
   render();
 });
 const IDS=["scond","cond","course","sbudget","carry","play","ssd","budget","use","os","ram","wt","size","gpu"];
+const ICONS={course:["📚","💻","⚙️","🎨"],scond:["🤔","🆕","♻️"],carry:["🎒","🏠"],play:["📝","🎮"]};
+const STEPS=document.querySelectorAll(".step"),LAST=STEPS.length-1;
+let step=0,done=false;
+function paint(){
+  STEPS.forEach((e,i)=>e.hidden=done||i!==step);
+  $("prog").style.width=(done?100:(step+1)/(LAST+2)*100)+"%";
+  $("count").textContent=done?"All done 🎉":"Question "+(step+1)+" of "+(LAST+1);
+  $("back").hidden=done||step===0;$("next").hidden=done||step===LAST;$("guide").hidden=done||step!==LAST;
+  $("again").hidden=!done;$("advice").hidden=!done;$("results").hidden=!done;
+  Object.keys(ICONS).forEach(id=>$(id).parentNode.querySelectorAll(".opt").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===$(id).value)));
+  $("amount").textContent=inr(+$("sbudget").value||0);$("slider").value=$("sbudget").value;
+}
+Object.keys(ICONS).forEach(id=>{
+  const sel=$(id),wrap=document.createElement("div");wrap.className="cards";
+  [...sel.options].forEach((o,i)=>{
+    const b=document.createElement("button");b.type="button";b.className="opt";b.dataset.v=o.value;
+    b.innerHTML="<b>"+ICONS[id][i]+"</b>"+o.text;
+    b.onclick=()=>{sel.value=o.value;paint();if(step<LAST){step++;paint();}};
+    wrap.appendChild(b);
+  });
+  sel.parentNode.appendChild(wrap);
+});
+$("slider").oninput=()=>{$("sbudget").value=$("slider").value;paint();};
+$("sbudget").oninput=paint;
+$("next").onclick=()=>{step=Math.min(LAST,step+1);paint();};
+$("back").onclick=()=>{step=Math.max(0,step-1);paint();};
+$("guide").addEventListener("click",()=>{done=true;picked.clear();render();paint();$("note").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});});
+$("again").onclick=()=>{done=false;step=0;paint();};
+$("out").addEventListener("change",e=>{
+  const n=e.target.dataset.n;if(!n)return;
+  if(e.target.checked&&picked.size>=3){e.target.checked=false;return;}
+  e.target.checked?picked.add(n):picked.delete(n);
+  compare(recommend(state()));
+});
 function start(d){
   IDS.forEach(i=>{if(d&&i in d){if(i==="gpu")$(i).checked=d[i];else $(i).value=d[i];}});
-  render();
+  step=d?.step||0;done=!!d?.done;
+  render();paint();
 }
 $("f").addEventListener("input",render);
-window.claude?.hot?.snapshot(()=>Object.fromEntries(IDS.map(i=>[i,i==="gpu"?$(i).checked:$(i).value])));
+window.claude?.hot?.snapshot(()=>({...Object.fromEntries(IDS.map(i=>[i,i==="gpu"?$(i).checked:$(i).value])),step,done}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
 </body>
