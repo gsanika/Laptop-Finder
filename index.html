@@ -48,6 +48,10 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes grow{from{width:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#askform{display:flex;gap:8px;margin-top:10px}#askform input{flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}#askform button{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{margin:0;padding:5px 11px;font-size:13px;font-weight:400;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px}
+#chat{max-height:340px;overflow-y:auto}.msg{padding:8px 12px;border-radius:10px;margin-top:8px;animation:up .3s ease;background:var(--bg);width:fit-content;max-width:90%}.msg.me{background:var(--acc);color:var(--bg);margin-left:auto}
+#fab{position:fixed;right:14px;bottom:14px;margin:0;border-radius:30px;box-shadow:0 4px 14px #0004}main{padding-bottom:80px}
 </style>
 </head>
 <body>
@@ -97,7 +101,15 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0}
 <div class="box scroll" id="compare" hidden></div>
 </div>
 <p class="mute">Match score uses estimated 1–10 ratings for CPU, graphics, battery and screen based on the specs; they are not benchmarks. When you set a weight limit, new models without a listed weight are hidden; refurbished ones up to 14 inch stay. Refurbished prices are single listings and stock changes.</p>
+<section class="box" id="doubt">
+<h2>❓ Have a doubt?</h2>
+<p class="mute">Ask about RAM, SSD, brands, second-hand laptops and more. Answers are pre-written, not AI.</p>
+<div id="chat" aria-live="polite"></div>
+<form id="askform"><input id="ask" aria-label="Your question" placeholder="e.g. Is 8 GB RAM enough?" autocomplete="off"><button>Ask</button></form>
+<div class="chips" id="chips"></div>
+</section>
 </main>
+<button type="button" id="fab">❓ Ask a doubt</button>
 <script>
 const SD="https://savedelete.com/article/laptops-under-60000/",GN="https://gamingnation.in/best-gaming-laptops-under-1-lakh/",NM="https://www.91mobiles.com/reviews/best-laptops-under-rs-100000-in-india/",AP="https://www.apvision.in/best-macbook-for-students",RQ="https://www.ragequitters.in/reviews/best-gaming-laptops-under-2-lakh-india",G5="https://gamingnation.in/best-rtx-5060-gaming-laptop-india/";
 // [name, price, os, cpu name, gpu name (""=integrated), ram, storageGB, inch, kg(null=unknown), cpu, gpu, battery, screen, source]
@@ -280,6 +292,35 @@ function start(d){
 $("f").addEventListener("input",render);
 window.claude?.hot?.snapshot(()=>({...Object.fromEntries(IDS.map(i=>[i,i==="gpu"?$(i).checked:$(i).value])),step,done}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+// Q&A: [question, keywords (regex), answer]
+const FAQ=[
+["Is 8 GB RAM enough?",["ram","8 ?gb","16 ?gb","memory"],"8 GB is fine for notes, browsing and online classes. For coding, design or many open apps, get 16 GB, or check that the RAM can be upgraded later."],
+["SSD or HDD? How much storage?",["ssd","hdd","storage","512","256","1 ?tb","hard ?disk","space"],"Choose an SSD, as it is much faster than an HDD. 256 GB works for documents. 512 GB is comfortable for software and projects."],
+["Which processor should I take?",["processor","cpu","i3","i5","i7","ryzen","intel","amd","generation","gen"],"For basic study, Core i3 or Ryzen 3 is enough. For coding and heavier work, take Core i5 or Ryzen 5 or better. Compare the generation too: an old i7 can be slower than a new i5."],
+["Do I need a graphics card?",["graphics","gpu","rtx","card","gaming","games?"],"Only for heavy games, 3D work, video editing or training AI models locally. It adds cost and weight and usually lowers battery life."],
+["Which brand is best?",["brands?","dell","hp","lenovo","asus","acer","company","service"],"No brand is best for everything. Compare the exact model, then check the warranty and whether there is a service centre near you."],
+["New or second-hand?",["second ?-?hand","refurbished","used","old laptop","new or"],"New gives you a fresh battery and warranty. Refurbished gives better specs for less money, but check the battery and buy only with a written warranty."],
+["How do I check a second-hand laptop?",["check","how (?:to|do i) check","inspect","test","battery health","before buying"],"Ask for a bill and warranty. Check battery health with powercfg /batteryreport, check SSD health, and try the screen, keys, ports, camera, speakers and charger."],
+["Windows or Mac?",["mac","macbook","apple","windows","macos","operating system"],"Windows runs most college software. A MacBook has good battery life and build, but check first that the software your course needs runs on macOS."],
+["Is a Chromebook okay?",["chromebook","chrome ?os"],"Only if you mostly use a browser and online documents. It does not run most Windows software, so it is a poor choice for engineering or design."],
+["Which laptop for coding?",["coding","programming","computer engineering","developer","python"],"Aim for Core i5 or Ryzen 5 or better, 16 GB RAM and a 512 GB SSD. You do not need a graphics card for ordinary coding."],
+["Which laptop for AI and ML?",["ai","ml","machine learning","data science","deep learning"],"Take 16 GB RAM or more. An NVIDIA GPU helps with local training, though online notebooks such as Google Colab can cover a lot of student work."],
+["How much battery life do I need?",["battery","backup","charging"],"If you carry it all day without a charger, look for long battery life. Gaming laptops usually last much less. Real life is often shorter than the advertised hours."],
+["What screen size should I pick?",["screen","display","inch","size","ips","resolution"],"14 inch is easier to carry and 15 or 16 inch is better for long work at a desk. Prefer a Full HD or higher IPS or OLED screen."],
+["How much should I spend?",["budget","price","spend","cost","money","cheap","under"],"Set what you can pay comfortably, then move the budget slider above and the list will show what fits. Keep a little aside for a bag or mouse."],
+["When is the best time to buy?",["sale","discount","offer","when","emi"],"Prices often drop during festive and back-to-college sales. Compare a few sellers, and read the terms before taking an EMI."],
+["Can I upgrade it later?",["upgrade","add ram","expand","later"],"It depends on the model. Some have RAM soldered to the board. Check the exact model before buying."]];
+function answer(q){
+  const t=q.toLowerCase();
+  const best=FAQ.map(f=>({f,n:f[1].filter(k=>new RegExp("\\b(?:"+k+")\\b").test(t)).reduce((a,k)=>a+(k.includes(" ")?2:1),0)})).sort((a,b)=>b.n-a.n)[0];
+  return best.n?best.f[2]:"I don't have an answer for that yet. Try asking about RAM, SSD, processor, brand, battery, budget or second-hand laptops, or tap a question below.";
+}
+function bubble(text,me){const d=document.createElement("div");d.className="msg"+(me?" me":"");d.textContent=text;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight;}
+function ask(q){q=q.trim();if(!q)return;bubble(q,true);bubble(answer(q));$("ask").value="";}
+$("askform").onsubmit=e=>{e.preventDefault();ask($("ask").value);};
+[0,1,3,4,5,9].forEach(i=>{const b=document.createElement("button");b.type="button";b.textContent=FAQ[i][0];b.onclick=()=>ask(FAQ[i][0]);$("chips").appendChild(b);});
+$("fab").onclick=()=>{$("doubt").scrollIntoView({behavior:"smooth"});$("ask").focus({preventScroll:true});};
+new IntersectionObserver(e=>$("fab").hidden=e[0].isIntersecting).observe($("doubt"));
 </script>
 </body>
 </html>
