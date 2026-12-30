@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laptop Finder</title>
+<meta name="claude:search" content="A laptop recommendation system with Indian rupee prices. Pick a budget, main use and must-haves, and get ranked laptops with reasons and trade-offs.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--mute:#5d6877;--line:#dde1e7;--acc:#1f5fd1;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#191f27;--ink:#e8ecf2;--mute:#9aa5b4;--line:#2c3440;--acc:#7aa7ff;--warn:#e7b35a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:24px 16px}
+h1{margin:0 0 4px;font-size:26px} h2{font-size:17px;margin:0}
+p{margin:4px 0} .mute{color:var(--mute);font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mute)}
+select,input[type=number]{width:100%;padding:8px;margin-top:3px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+.check{display:flex;gap:8px;align-items:center;align-self:end;padding:8px 0;color:var(--ink)}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.price{font-weight:700} .score{color:var(--acc);font-weight:700}
+.bar{height:5px;background:var(--line);border-radius:3px;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.warn{color:var(--warn);font-size:13px}
+a{color:var(--acc)}
+button{margin-top:12px;padding:9px 16px;border:0;border-radius:7px;background:var(--acc);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Laptop Finder</h1>
+<p class="mute">Prices in ₹, collected from web listings and review sites (checked dates vary, mostly Dec 2026). Confirm price and exact configuration before buying.</p>
+<section class="box">
+<h2>New to laptops? Start here</h2>
+<p class="mute">Answer these, and you don't need to know any technical terms.</p>
+<div class="grid">
+<label>What will you study or do?<select id="course">
+<option value="general">Commerce, arts, science or school</option><option value="cs">Computer / IT engineering</option><option value="eng">Other engineering (CAD software)</option><option value="design">Design, animation or video</option></select></label>
+<label>Your budget (₹)<input type="number" id="sbudget" value="60000" min="20000" step="5000"></label>
+<label>New or second-hand?<select id="scond"><option value="">Not sure, show both</option><option value="new">New only</option><option value="used">Second-hand (refurbished) only</option></select></label>
+<label>Carry it to college daily?<select id="carry"><option value="yes">Yes</option><option value="no">Mostly stays at home</option></select></label>
+<label>Play heavy games?<select id="play"><option value="no">No</option><option value="yes">Yes</option></select></label>
+</div>
+<button type="button" id="guide">Tell me what to buy</button>
+<div id="advice" aria-live="polite"></div>
+</section>
+<details class="box">
+<summary>What do RAM, SSD, processor and GPU mean?</summary>
+<p><b>RAM</b>: how many things can stay open at once. 8 GB is basic, 16 GB stays comfortable for longer.</p>
+<p><b>SSD</b>: where files and apps are saved. It makes the laptop start fast. 256 GB fills up quickly, 512 GB suits most students. Avoid a laptop with only an HDD.</p>
+<p><b>Processor</b>: the speed of the brain. Core i3 / Ryzen 3 handles notes and browsing. Core i5 / Ryzen 5 or better suits coding and heavier software.</p>
+<p><b>GPU</b>: a separate graphics chip. You need it for heavy games, 3D work and video. It adds cost and weight and usually lowers battery life.</p>
+<p><b>Brand</b>: the same brand makes good and weak models, so compare the exact model. Before buying, check there is a service centre near you, how long the warranty is, and whether RAM and SSD can be upgraded.</p>
+</details>
+<h2 style="margin-top:22px">All filters</h2>
+<form class="box grid" id="f" onsubmit="return false">
+<label>Budget (₹)<input type="number" id="budget" value="80000" min="20000" step="5000"></label>
+<label>New or second-hand<select id="cond"><option value="">Not sure, show both</option><option value="new">New only</option><option value="used">Second-hand (refurbished) only</option></select></label>
+<label>Main use<select id="use">
+<option value="study">Study and office</option><option value="code" selected>Coding</option><option value="ai">AI / ML</option><option value="game">Gaming</option><option value="create">Video and design</option><option value="travel">Travel / long battery</option></select></label>
+<label>Operating system<select id="os"><option value="">Any</option><option>Windows</option><option>macOS</option><option>ChromeOS</option></select></label>
+<label>Minimum RAM<select id="ram"><option value="0">Any</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24 GB</option></select></label>
+<label>Minimum SSD<select id="ssd"><option value="0">Any</option><option value="256">256 GB</option><option value="500">512 GB</option><option value="1000">1 TB</option></select></label>
+<label>Maximum weight<select id="wt"><option value="99">Any</option><option value="1.5">1.5 kg</option><option value="1.8">1.8 kg</option><option value="2.3">2.3 kg</option></select></label>
+<label>Screen size<select id="size"><option value="">Any</option><option value="small">Up to 14 inch</option><option value="big">15 inch or more</option></select></label>
+<label class="check"><input type="checkbox" id="gpu"> Needs a dedicated GPU</label>
+</form>
+<p class="mute" id="note" aria-live="polite"></p>
+<div id="out"></div>
+<p class="mute">Match score uses estimated 1–10 ratings for CPU, graphics, battery and screen based on the specs; they are not benchmarks. When you set a weight limit, new models without a listed weight are hidden; refurbished ones up to 14 inch stay. Refurbished prices are single listings and stock changes.</p>
+</main>
+<script>
+const SD="https://savedelete.com/article/laptops-under-60000/",GN="https://gamingnation.in/best-gaming-laptops-under-1-lakh/",NM="https://www.91mobiles.com/reviews/best-laptops-under-rs-100000-in-india/",AP="https://www.apvision.in/best-macbook-for-students",RQ="https://www.ragequitters.in/reviews/best-gaming-laptops-under-2-lakh-india",G5="https://gamingnation.in/best-rtx-5060-gaming-laptop-india/";
+// [name, price, os, cpu name, gpu name (""=integrated), ram, storageGB, inch, kg(null=unknown), cpu, gpu, battery, screen, source]
+const DATA=[
+["ASUS Chromebook CM15",30990,"ChromeOS","Kompanio 540","",4,64,15.6,1.49,2,1,8,4,SD],
+["Acer Aspire 3 A315-24",37799,"Windows","Ryzen 3 7320U","",8,256,15.6,1.78,3,2,5,5,SD],
+["ASUS Chromebook CM32 Detachable",48990,"ChromeOS","Kompanio 540","",8,128,12.1,null,2,1,8,7,SD],
+["Acer Aspire Lite AL15-42",51999,"Windows","Ryzen 3 7330U","",8,512,15.6,1.65,4,2,5,5,SD],
+["Acer Aspire 3 A324-53 (14\")",54999,"Windows","Core i3-1315U","",8,512,14,1.45,5,2,5,6,SD],
+["Acer Aspire 3 A325-53",59999,"Windows","Core i5-1334U","",8,500,15.6,1.7,6,3,5,6,SD],
+["HP 15-fd0624TU",59999,"Windows","Core i3-1315U","",8,512,15.6,1.59,5,2,5,5,SD],
+["ASUS Vivobook S16",76990,"Windows","Snapdragon X","",16,512,16,1.74,6,3,10,9,NM],
+["Dell 15 D15260",77890,"Windows","Core Ultra 5 225H","",16,1000,15.6,null,8,4,4,5,NM],
+["Apple MacBook Neo",79900,"macOS","A18 Pro","",8,256,13,null,6,4,8,9,AP],
+["HP OmniBook 3",79990,"Windows","Snapdragon X","",16,512,14,1.4,6,3,9,6,NM],
+["ASUS Gaming V16 (RTX 4050)",84999,"Windows","Core 5 210H","RTX 4050 6GB (65W)",16,512,16,1.95,7,6.5,7,7,NM],
+["Lenovo LOQ 15IRX9",92491,"Windows","Core i5-13450HX","RTX 4050 6GB (105W)",24,1000,15.6,null,8,7.5,3,7,NM],
+["HP Victus 15 (RTX 3050)",95800,"Windows","Core i5-13420H","RTX 3050 6GB",16,512,15.6,2.3,7,5,4,6,GN],
+["Lenovo LOQ Essential (Ryzen 5)",102390,"Windows","Ryzen 5 7535HS","RTX 3050 6GB",16,512,15.6,1.8,6,5,4,6,GN],
+["Lenovo LOQ Essential (Ryzen 7)",110050,"Windows","Ryzen 7 170","RTX 3050 6GB",16,512,15.6,1.8,7,5,4,6,GN],
+["Apple MacBook Air 13 (M5)",149900,"macOS","Apple M5","",16,512,13.6,1.24,9,6,10,9,AP],
+["HP Omen 16 (RTX 5060)",166990,"Windows","Core Ultra 7 255H","RTX 5060 8GB",24,1000,16,null,9,8.5,5,8,RQ],
+["Dell Alienware 15 (RTX 5060)",167490,"Windows","Not listed","RTX 5060",0,0,15,null,7,8.5,4,6,G5],
+["Lenovo Legion 5 (RTX 5060)",182990,"Windows","Core i7-13650HX","RTX 5060 8GB (115W)",0,0,15.1,2.1,9,9,5,8,RQ],
+["ASUS ROG Strix G16 (RTX 5060)",239990,"Windows","Core Ultra 7 255HX","RTX 5060 (115W)",0,1000,16,null,10,9,4,10,G5]
+];
+// refurbished listings (15th value = second-hand)
+const E1="https://edify.club/blog/used-laptop-india-2026/",E2="https://edify.club/blog/2nd-hand-laptop-india-2026-2/",RT="https://retechie.com/";
+DATA.push(
+["Lenovo ThinkPad L480 (refurbished)",30999,"Windows","Core i5 8th Gen","",16,512,14,null,4,2,3,4,E1,1],
+["Lenovo ThinkPad T480 (refurbished)",29300,"Windows","Core i5 8th Gen","",16,512,14,null,4,2,4,4,E2,1],
+["Lenovo ThinkPad T490 (refurbished)",29999,"Windows","Core i5 8th Gen","",16,512,14,null,4,2,4,4,RT,1],
+["Dell Latitude 5420 (refurbished)",38999,"Windows","Core i5 11th Gen","",16,512,14,null,6,3,4,5,E1,1],
+["Dell Latitude 7330 (refurbished)",46900,"Windows","Core i7 12th Gen","",16,512,13.3,null,7,3,4,5,RT,1]);
+const LAPTOPS=DATA.map(a=>Object.fromEntries("name price os chip gpuName ram ssd inch kg cpu gpu batt screen url used".split(" ").map((k,i)=>[k,a[i]])));
+// weights: cpu, gpu, ram, portability, battery, screen
+const W={study:[2,0,2,2,3,2],code:[4,0,3,2,2,2],ai:[3,4,3,0,1,1],game:[3,5,2,0,0,2],create:[3,3,2,1,1,3],travel:[1,0,1,4,5,1]};
+const $=id=>document.getElementById(id),inr=n=>"₹"+n.toLocaleString("en-IN");
+function score(l,use){
+  const ram=l.ram?Math.min(10,l.ram*10/24):5;
+  const port=l.kg?Math.max(0,Math.min(10,(2.5-l.kg)*8)):(l.inch<=14?7:4);
+  const vals=[l.cpu,l.gpu,ram,port,l.batt,l.screen],w=W[use];
+  let s=10*vals.reduce((t,v,i)=>t+v*w[i],0)/w.reduce((a,b)=>a+b);
+  if((use==="game"||use==="ai")&&!l.gpuName)s-=20;
+  if((use==="code"||use==="ai"||use==="create")&&l.ram&&l.ram<16)s-=10;
+  if(l.os==="ChromeOS")s-=25;
+  return Math.max(0,Math.round(s));
+}
+function why(l,use){
+  const good=[],bad=[];
+  if(l.gpuName)good.push(l.gpuName+" graphics");
+  if(l.ram>=16)good.push(l.ram+" GB RAM");
+  if(l.cpu>=8)good.push("fast processor");
+  if(l.batt>=8)good.push("long battery life");
+  if(l.screen>=8)good.push("good screen");
+  if(l.kg&&l.kg<=1.5)good.push("light ("+l.kg+" kg)");
+  if(l.ram&&l.ram<16)bad.push("only "+l.ram+" GB RAM");
+  if(!l.ram)bad.push("RAM not listed, check before buying");
+  if((use==="game"||use==="ai")&&!l.gpuName)bad.push("no dedicated GPU");
+  if(l.batt<=4)bad.push("short battery life expected");
+  if(l.kg>=2)bad.push("heavy ("+l.kg+" kg)");
+  if(l.os==="ChromeOS")bad.push("ChromeOS does not run most Windows software");
+  if(l.chip.startsWith("Snapdragon"))bad.push("Arm processor, check your apps and drivers work");
+  return {good,bad};
+}
+function explain(l,use){
+  const heavy=use==="ai"||use==="game"||use==="create";
+  const out=["<b>Processor</b> ("+l.chip+"): "+(l.cpu>=8?"fast enough for demanding work.":l.cpu>=4?"comfortable for everyday study and coding practice.":"fine for basic work, not heavy software.")];
+  if(l.ram)out.push("<b>RAM</b> "+l.ram+" GB: "+(l.ram>=16?"keeps many apps and tabs open.":"enough for notes and browsing, can feel slow with heavy apps."));
+  if(l.ssd)out.push("<b>SSD</b> "+l.ssd+" GB: "+(l.ssd>=500?"room for projects, software and files.":l.ssd>=256?"workable, keep large files in the cloud.":"very small, you will need extra storage."));
+  out.push("<b>Graphics</b>: "+(l.gpuName?l.gpuName+", for games and heavy visual work.":"built in, "+(heavy?"which is weak for your use.":"which is enough for your use.")));
+  out.push(l.used?"<b>Second-hand</b>: more RAM and storage for the money, but an older machine and the battery may be worn. Weight is not listed.":"<b>New</b>: fresh battery and manufacturer warranty.");
+  return out.map(t=>"<li>"+t+"</li>").join("");
+}
+function filter(s,useBudget){
+  return LAPTOPS.filter(l=>(!useBudget||l.price<=s.budget)&&(!s.os||l.os===s.os)&&l.ram>=s.ram&&l.ram!==4&&l.ssd>=(s.ssd||0)&&(s.wt>=99||(l.kg&&l.kg<=s.wt)||(l.used&&!l.kg&&l.inch<=14))&&(!s.cond||(s.cond==="used")===!!l.used)&&(!s.size||(s.size==="small"?l.inch<=14:l.inch>=15))&&(!s.gpu||l.gpuName));
+}
+function recommend(s){
+  return filter(s,true).map(l=>({...l,match:score(l,s.use)})).sort((a,b)=>b.match-a.match||a.price-b.price).slice(0,5);
+}
+function state(){return {cond:$("cond").value,budget:+$("budget").value||0,use:$("use").value,os:$("os").value,ram:+$("ram").value,ssd:+$("ssd").value,wt:+$("wt").value,size:$("size").value,gpu:$("gpu").checked};}
+function render(){
+  const s=state(),list=recommend(s);
+  if(!list.length){
+    const near=filter(s,false).sort((a,b)=>a.price-b.price)[0];
+    $("note").textContent=near?"Nothing fits this budget. The cheapest match for your needs is "+near.name+" at "+inr(near.price)+".":"No laptop in this list meets all of these. Try removing a requirement.";
+  } else {
+    const noGpu=(s.use==="game"||s.use==="ai")&&!list.some(l=>l.gpuName);
+    $("note").textContent=noGpu?"No laptop with a dedicated GPU fits this budget and filters. These are weak choices for your use.":"Top "+list.length+" for your needs";
+  }
+  $("out").innerHTML=list.map((l,i)=>{const r=why(l,s.use);return `<div class="box"><div class="row"><h2>${i===0?"Top pick: ":(i+1)+". "}${l.name}</h2><span class="price">${inr(l.price)}</span></div>
+<p class="mute">${[l.chip,l.gpuName||"Integrated graphics",l.ram?l.ram+" GB":"",l.ssd?l.ssd+" GB storage":"",l.inch+" inch",l.kg?l.kg+" kg":""].filter(Boolean).join(" · ")}</p>
+<div class="bar"><i style="width:${l.match}%"></i></div>
+<p><span class="score">${l.match}/100 match</span>${r.good.length?" · "+r.good.join(", "):""}</p>
+${r.bad.length?`<p class="warn">Watch out: ${r.bad.join("; ")}</p>`:""}
+<details ${i===0?"open":""}><summary>Why this laptop?</summary><ul>${explain(l,s.use)}</ul><p>${i===0?"It is first because it has the highest match for your use among laptops that fit your budget and choices.":"Placed below "+list[0].name+": match "+l.match+" against "+list[0].match+(l.price<list[0].price?", but "+inr(list[0].price-l.price)+" cheaper.":".")}</p></details>
+<p class="mute"><a href="${l.url}" target="_blank" rel="noopener">Price source</a></p></div>`}).join("");
+}
+function secondHand(c){
+  const why=c==="new"?"New costs more but comes with a fresh battery and warranty.":c==="used"?"Second-hand saves money. Buy only with a written warranty.":"Choose new if your budget covers the specs above and you want less risk. Choose refurbished if money is tight and you can check the unit.";
+  const list=c==="new"?"":"<details><summary>Checklist before buying second-hand</summary><ul><li>Bill, written warranty and return period</li><li>Battery health 80% or more (run <code>powercfg /batteryreport</code> in Command Prompt)</li><li>SSD health, using a tool such as CrystalDiskInfo</li><li>Screen, every key, trackpad, ports, camera and speakers</li><li>Hinges, charger, and that it charges</li></ul></details>";
+  return "<p><b>New or second-hand:</b> "+why+"</p>"+list;
+}
+function advise(a){
+  const heavy=a.course!=="general"||a.play;
+  const use=a.play?"game":a.course==="cs"?"code":a.course==="eng"||a.course==="design"?"create":a.carry?"travel":"study";
+  const gpu=a.play||a.course==="eng"||a.course==="design";
+  const tips=[
+    ["RAM",heavy?"16 GB. If you can only get 8 GB, confirm it can be upgraded.":"8 GB is enough to start, 16 GB is better if the budget allows."],
+    ["SSD","512 GB."+(heavy?"":" 256 GB works if you mostly store documents.")],
+    ["Processor",heavy?"Core i5 / Ryzen 5 or better.":"Core i3 / Ryzen 3 or better."],
+    ["Graphics",gpu?"A dedicated GPU (such as RTX 3050 or better) is worth it.":"Built-in graphics is enough."],
+    ["System",a.course==="general"?"Windows or macOS.":"Windows is the safer choice. Ask your college which software you will need."],
+    ["Weight",a.carry?"About 1.8 kg or less.":"Weight matters less."],
+    ["Brand","Compare the exact model. Pick one with a service centre near you and check the warranty."]
+  ];
+  if(gpu&&a.budget<80000)tips.push(["Budget","Laptops with a dedicated GPU in this list start at about ₹85,000. Below that, expect to give up graphics power."]);
+  return {use,tips};
+}
+$("guide").addEventListener("click",()=>{
+  const a={course:$("course").value,budget:+$("sbudget").value||0,cond:$("scond").value,carry:$("carry").value==="yes",play:$("play").value==="yes"};
+  const g=advise(a);
+  $("advice").innerHTML="<h2 style='margin-top:14px'>Look for this</h2>"+g.tips.map(t=>`<p><b>${t[0]}:</b> ${t[1]}</p>`).join("")+""+secondHand(a.cond)+"<p class='mute'>Matching laptops are listed below.</p>";
+  $("budget").value=a.budget;$("cond").value=a.cond;$("use").value=g.use;$("os").value="";$("ram").value="0";$("ssd").value="0";$("size").value="";$("gpu").checked=false;$("wt").value="99";
+  if(a.carry){$("wt").value="1.8";if(!recommend(state()).length)$("wt").value="99";}
+  render();
+});
+const IDS=["scond","cond","course","sbudget","carry","play","ssd","budget","use","os","ram","wt","size","gpu"];
+function start(d){
+  IDS.forEach(i=>{if(d&&i in d){if(i==="gpu")$(i).checked=d[i];else $(i).value=d[i];}});
+  render();
+}
+$("f").addEventListener("input",render);
+window.claude?.hot?.snapshot(()=>Object.fromEntries(IDS.map(i=>[i,i==="gpu"?$(i).checked:$(i).value])));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
